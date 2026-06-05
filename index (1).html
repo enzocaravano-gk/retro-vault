@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RETRO VAULT</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f; --s1:#0d1117; --s2:#12161f; --s3:#1a1f2e;
+  --border:#1e2435; --border2:#2a3045;
+  --cyan:#00e5ff; --cyan-d:#00e5ff18; --cyan-m:#00e5ff44;
+  --orange:#ff6b35; --purple:#b04fff; --text:#dde3f0;
+  --muted:#4a5270; --dim:#2a3045;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.015) 2px,rgba(0,0,0,0.015) 4px);pointer-events:none;z-index:9998;}
+.app{display:flex;flex-direction:column;height:100vh;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;gap:16px;padding:0 20px;height:50px;background:var(--s1);border-bottom:1px solid var(--border);flex-shrink:0;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:5px;color:var(--cyan);text-shadow:0 0 24px var(--cyan-m);flex-shrink:0;}
+.logo em{color:var(--muted);font-style:normal;}
+.nav{display:flex;gap:2px;}
+.nbtn{padding:4px 12px;border:none;border-radius:4px;background:transparent;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;transition:.15s;}
+.nbtn:hover{color:var(--text);background:var(--s2);}
+.nbtn.on{color:var(--cyan);background:var(--cyan-d);}
+.search{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--border);border-radius:5px;padding:5px 11px;width:190px;margin-left:auto;}
+.search input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;width:100%;}
+.search input::placeholder{color:var(--muted);}
+.main{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:190px;flex-shrink:0;background:var(--s1);border-right:1px solid var(--border);padding:12px 0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border2);}
+.slabel{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--dim);padding:10px 14px 4px;text-transform:uppercase;}
+.sitem{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;color:var(--muted);font-size:12px;transition:.15s;border-left:2px solid transparent;}
+.sitem:hover{color:var(--text);background:var(--s2);}
+.sitem.on{color:var(--cyan);border-left-color:var(--cyan);background:var(--cyan-d);}
+.sitem .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);background:var(--s2);padding:1px 5px;border-radius:3px;}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:18px 22px;}
+.content::-webkit-scrollbar{width:4px;}
+.content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+/* STATS */
+.stats{display:flex;gap:8px;margin-bottom:20px;}
+.stat{background:var(--s1);border:1px solid var(--border);border-radius:6px;padding:10px 14px;flex:1;}
+.stat-n{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--cyan);line-height:1;}
+.stat-l{font-size:10px;color:var(--muted);margin-top:3px;}
+
+/* UPLOAD */
+.upload{border:1px dashed var(--border2);border-radius:8px;padding:22px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:20px;}
+.upload:hover,.upload.over{border-color:var(--cyan-m);background:var(--cyan-d);}
+.upload-icon{font-size:24px;color:var(--dim);margin-bottom:6px;}
+.upload-txt{font-size:12px;color:var(--muted);}
+.upload-fmt{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);margin-top:5px;}
+#fileInput{display:none;}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sh-title{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.sh-act{font-size:11px;color:var(--cyan);cursor:pointer;}
+.sh-act:hover{text-decoration:underline;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;margin-bottom:24px;}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:7px;overflow:hidden;cursor:pointer;transition:.18s;position:relative;}
+.card:hover{border-color:var(--cyan-m);transform:translateY(-2px);}
+.thumb{height:86px;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;overflow:hidden;}
+.thumb::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(0,0,0,0.08) 3px,rgba(0,0,0,0.08) 4px);}
+.overlay{position:absolute;inset:0;background:rgba(0,229,255,.07);display:flex;align-items:center;justify-content:center;opacity:0;transition:.18s;z-index:2;font-size:26px;color:var(--cyan);}
+.card:hover .overlay{opacity:1;}
+.delbtn{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:rgba(255,107,53,.9);border:none;cursor:pointer;display:none;align-items:center;justify-content:center;font-size:10px;color:#fff;z-index:4;}
+.card:hover .delbtn{display:flex;}
+.delbtn:hover{background:var(--orange);}
+.cinfo{padding:7px 9px;}
+.ctitle{font-size:10px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cbadge{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:8px;padding:2px 5px;border-radius:3px;margin-top:3px;}
+
+/* SYSTEM COLORS */
+.bg-nes{background:linear-gradient(135deg,#8B0000,#2d0000);}
+.bg-snes{background:linear-gradient(135deg,#1a237e,#080d3a);}
+.bg-gba{background:linear-gradient(135deg,#1b5e20,#071a09);}
+.bg-gb{background:linear-gradient(135deg,#4a0072,#1a0028);}
+.bg-psx{background:linear-gradient(135deg,#263238,#0a0f12);}
+.bg-n64{background:linear-gradient(135deg,#e65100,#3e1500);}
+.bg-mame{background:linear-gradient(135deg,#880e4f,#2d0018);}
+.bg-sega{background:linear-gradient(135deg,#006064,#001a1b);}
+.bg-atari{background:linear-gradient(135deg,#4e342e,#1a0a08);}
+.bd-nes{background:#8B000022;color:#ff6666;border:1px solid #8B000044;}
+.bd-snes{background:#1a237e22;color:#7986cb;border:1px solid #1a237e44;}
+.bd-gba{background:#1b5e2022;color:#66bb6a;border:1px solid #1b5e2044;}
+.bd-gb{background:#4a007222;color:#ce93d8;border:1px solid #4a007244;}
+.bd-psx{background:#26323822;color:#90a4ae;border:1px solid #26323844;}
+.bd-n64{background:#e6510022;color:#ffb74d;border:1px solid #e6510044;}
+.bd-mame{background:#880e4f22;color:#f48fb1;border:1px solid #880e4f44;}
+.bd-sega{background:#00606422;color:#4fc3f7;border:1px solid #00606444;}
+.bd-atari{background:#4e342e22;color:#bcaaa4;border:1px solid #4e342e44;}
+
+/* EMULATOR PANEL */
+.panel{position:fixed;inset:0;background:#000;z-index:1000;display:none;flex-direction:column;}
+.panel.open{display:flex;}
+.panel-bar{height:46px;background:var(--s1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0;}
+.panel-title{font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--cyan);letter-spacing:2px;}
+.panel-name{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:300px;}
+.panel-acts{margin-left:auto;display:flex;gap:6px;}
+.pbtn{padding:5px 12px;border-radius:4px;border:1px solid var(--border2);background:var(--s2);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;cursor:pointer;transition:.15s;}
+.pbtn:hover{color:var(--text);}
+.pbtn.red{color:var(--orange);border-color:#ff6b3533;}
+.pbtn.red:hover{background:#ff6b3511;}
+#emu-wrap{flex:1;position:relative;background:#000;}
+#emu-wrap>div{width:100%;height:100%;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--dim);}
+.empty-ico{font-size:36px;margin-bottom:10px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--s2);border:1px solid var(--border2);border-left:3px solid var(--cyan);border-radius:5px;padding:9px 14px;font-size:11px;color:var(--text);z-index:9999;transform:translateY(60px);opacity:0;transition:.25s;font-family:'JetBrains Mono',monospace;max-width:260px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.err{border-left-color:var(--orange);}
+
+/* GAMEPAD */
+.gp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:500px;max-width:100%;}
+.gp-box{background:var(--s1);border:1px solid var(--border);border-radius:7px;padding:12px;}
+.gp-lbl{font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--dim);margin-bottom:8px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo">RETRO<em> // </em>VAULT</div>
+    <div class="nav">
+      <button class="nbtn on" onclick="setSys('all',this)">TUTTI</button>
+      <button class="nbtn" onclick="openGP()">🎮 CONTROLLER</button>
+    </div>
+    <div class="search">
+      <span style="color:var(--muted);font-size:12px;">⌕</span>
+      <input type="text" placeholder="Cerca..." id="q" oninput="renderGames()">
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="sidebar">
+      <div class="slabel">Console</div>
+      <div class="sitem on" onclick="setSys('all',this)">🎮 Tutte <span class="cnt" id="c-all">0</span></div>
+      <div class="sitem" onclick="setSys('nes',this)"><span class="sdot" style="background:#ff6666"></span>NES <span class="cnt" id="c-nes">0</span></div>
+      <div class="sitem" onclick="setSys('snes',this)"><span class="sdot" style="background:#7986cb"></span>SNES <span class="cnt" id="c-snes">0</span></div>
+      <div class="sitem" onclick="setSys('gba',this)"><span class="sdot" style="background:#66bb6a"></span>GBA <span class="cnt" id="c-gba">0</span></div>
+      <div class="sitem" onclick="setSys('gb',this)"><span class="sdot" style="background:#ce93d8"></span>Game Boy <span class="cnt" id="c-gb">0</span></div>
+      <div class="sitem" onclick="setSys('psx',this)"><span class="sdot" style="background:#90a4ae"></span>PlayStation <span class="cnt" id="c-psx">0</span></div>
+      <div class="sitem" onclick="setSys('n64',this)"><span class="sdot" style="background:#ffb74d"></span>Nintendo 64 <span class="cnt" id="c-n64">0</span></div>
+      <div class="sitem" onclick="setSys('sega',this)"><span class="sdot" style="background:#4fc3f7"></span>Sega MD <span class="cnt" id="c-sega">0</span></div>
+      <div class="sitem" onclick="setSys('atari',this)"><span class="sdot" style="background:#bcaaa4"></span>Atari 2600 <span class="cnt" id="c-atari">0</span></div>
+      <div class="sitem" onclick="setSys('mame',this)"><span class="sdot" style="background:#f48fb1"></span>MAME <span class="cnt" id="c-mame">0</span></div>
+      <div class="slabel">Azioni</div>
+      <div class="sitem" onclick="document.getElementById('fileInput').click()">➕ Aggiungi ROM</div>
+      <div class="sitem" onclick="clearLib()">🗑️ Svuota libreria</div>
+    </div>
+
+    <div class="content">
+      <div class="stats">
+        <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">ROM totali</div></div>
+        <div class="stat"><div class="stat-n" id="s-sys">0</div><div class="stat-l">Console</div></div>
+        <div class="stat"><div class="stat-n" id="s-played">0</div><div class="stat-l">Avviate</div></div>
+      </div>
+      <div class="sh">
+        <div class="sh-title">📦 Libreria</div>
+        <span class="sh-act" onclick="document.getElementById('fileInput').click()">+ Aggiungi ROM</span>
+      </div>
+      <div class="upload" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">⬆</div>
+        <div class="upload-txt">Trascina i file ZIP o ROM qui · Clicca per selezionare</div>
+        <div class="upload-fmt">zip · nes · sfc · gba · gb · gbc · bin · n64 · z64 · md · gen · a26</div>
+      </div>
+      <input type="file" id="fileInput" multiple
+        accept=".zip,.nes,.sfc,.smc,.gba,.gb,.gbc,.bin,.cue,.n64,.z64,.v64,.md,.gen,.smd,.a26"
+        onchange="addFiles(this.files)">
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" style="display:none">
+        <div class="empty-ico">👾</div>
+        <div style="font-size:12px;">Nessuna ROM. Trascina i file qui sopra!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMULATOR PANEL -->
+<div class="panel" id="emuPanel">
+  <div class="panel-bar">
+    <div class="panel-title">▶ IN GIOCO</div>
+    <div class="panel-name" id="emuName">—</div>
+    <div class="panel-acts">
+      <button class="pbtn" onclick="toggleFS()">⛶ Schermo intero</button>
+      <button class="pbtn red" onclick="closeEmu()">✕ Chiudi</button>
+    </div>
+  </div>
+  <div id="emu-wrap"></div>
+</div>
+
+<!-- GAMEPAD PANEL -->
+<div class="panel" id="gpPanel" style="background:rgba(7,9,15,.98);">
+  <div class="panel-bar">
+    <div class="panel-title">🎮 CONTROLLER</div>
+    <div class="panel-name" id="gp-name">Nessun controller rilevato</div>
+    <div class="panel-acts">
+      <button class="pbtn red" onclick="closeGP()">✕ Chiudi</button>
+    </div>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;align-items:center;gap:18px;">
+    <div id="gp-status" style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-align:center;">Collega un controller e premi un tasto per attivarlo</div>
+    <svg viewBox="0 0 520 280" style="width:500px;max-width:100%;">
+      <path d="M80 120 Q60 80 70 60 Q80 30 130 28 L180 30 Q200 20 260 20 Q320 20 340 30 L390 28 Q440 30 450 60 Q460 80 440 120 L420 200 Q400 260 360 260 L310 255 Q290 240 260 240 Q230 240 210 255 L160 260 Q120 260 100 200 Z" fill="#0d1117" stroke="#1e2435" stroke-width="1.5"/>
+      <ellipse cx="105" cy="210" rx="38" ry="52" fill="#0a0d14" stroke="#1e2435"/>
+      <ellipse cx="415" cy="210" rx="38" ry="52" fill="#0a0d14" stroke="#1e2435"/>
+      <rect id="dp-u" x="120" y="100" width="22" height="22" rx="3" fill="#12161f" stroke="#2a3045"/>
+      <rect id="dp-d" x="120" y="144" width="22" height="22" rx="3" fill="#12161f" stroke="#2a3045"/>
+      <rect id="dp-l" x="98"  y="122" width="22" height="22" rx="3" fill="#12161f" stroke="#2a3045"/>
+      <rect id="dp-r" x="142" y="122" width="22" height="22" rx="3" fill="#12161f" stroke="#2a3045"/>
+      <circle cx="195" cy="168" r="28" fill="#0a0d14" stroke="#2a3045" stroke-width="1.5"/>
+      <circle id="ls" cx="195" cy="168" r="12" fill="#1a1f2e" stroke="#2a3045"/>
+      <circle cx="325" cy="168" r="28" fill="#0a0d14" stroke="#2a3045" stroke-width="1.5"/>
+      <circle id="rs" cx="325" cy="168" r="12" fill="#1a1f2e" stroke="#2a3045"/>
+      <circle id="b-a" cx="400" cy="148" r="13" fill="#12161f" stroke="#1b5e20" stroke-width="1.5"/><text x="400" y="153" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="600">A</text>
+      <circle id="b-b" cx="376" cy="168" r="13" fill="#12161f" stroke="#4a148c" stroke-width="1.5"/><text x="376" y="173" text-anchor="middle" fill="#7b1fa2" font-size="11" font-weight="600">B</text>
+      <circle id="b-x" cx="424" cy="168" r="13" fill="#12161f" stroke="#0d47a1" stroke-width="1.5"/><text x="424" y="173" text-anchor="middle" fill="#1565c0" font-size="11" font-weight="600">X</text>
+      <circle id="b-y" cx="400" cy="188" r="13" fill="#12161f" stroke="#b71c1c" stroke-width="1.5"/><text x="400" y="193" text-anchor="middle" fill="#c62828" font-size="11" font-weight="600">Y</text>
+      <rect id="b-sel" x="216" y="108" width="36" height="16" rx="8" fill="#12161f" stroke="#2a3045"/><text x="234" y="120" text-anchor="middle" fill="#2a3045" font-size="8">SEL</text>
+      <rect id="b-sta" x="268" y="108" width="36" height="16" rx="8" fill="#12161f" stroke="#2a3045"/><text x="286" y="120" text-anchor="middle" fill="#2a3045" font-size="8">START</text>
+      <circle id="b-hom" cx="260" cy="145" r="12" fill="#12161f" stroke="#2a3045"/><text x="260" y="149" text-anchor="middle" fill="#2a3045" font-size="10">⊙</text>
+      <rect id="b-lb" x="80" y="48" width="80" height="20" rx="10" fill="#12161f" stroke="#2a3045"/><text x="120" y="62" text-anchor="middle" fill="#2a3045" font-size="10">LB</text>
+      <rect id="b-rb" x="360" y="48" width="80" height="20" rx="10" fill="#12161f" stroke="#2a3045"/><text x="400" y="62" text-anchor="middle" fill="#2a3045" font-size="10">RB</text>
+      <rect id="b-lt" x="80" y="22" width="80" height="20" rx="6" fill="#12161f" stroke="#2a3045"/><text x="120" y="36" text-anchor="middle" fill="#2a3045" font-size="10">LT</text>
+      <rect id="b-rt" x="360" y="22" width="80" height="20" rx="6" fill="#12161f" stroke="#2a3045"/><text x="400" y="36" text-anchor="middle" fill="#2a3045" font-size="10">RT</text>
+    </svg>
+    <div class="gp-grid">
+      <div class="gp-box"><div class="gp-lbl">ASSI ANALOGICI</div><div id="gp-axes" style="display:flex;flex-direction:column;gap:5px;"></div></div>
+      <div class="gp-box"><div class="gp-lbl">TASTI PREMUTI</div><div id="gp-btns" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);min-height:50px;"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// SISTEMI
+// ══════════════════════════════════════
+const SYS = {
+  nes:   {exts:['.nes'],             core:'nes',       label:'NES',         emoji:'🎮', bg:'bg-nes',  bd:'bd-nes'},
+  snes:  {exts:['.sfc','.smc'],      core:'snes',      label:'SNES',        emoji:'🕹️', bg:'bg-snes', bd:'bd-snes'},
+  gba:   {exts:['.gba'],             core:'gba',       label:'GBA',         emoji:'🎯', bg:'bg-gba',  bd:'bd-gba'},
+  gb:    {exts:['.gb','.gbc'],       core:'gb',        label:'Game Boy',    emoji:'🟩', bg:'bg-gb',   bd:'bd-gb'},
+  psx:   {exts:['.bin','.cue'],      core:'psx',       label:'PlayStation', emoji:'💿', bg:'bg-psx',  bd:'bd-psx'},
+  n64:   {exts:['.n64','.z64','.v64'],core:'n64',      label:'N64',         emoji:'🎲', bg:'bg-n64',  bd:'bd-n64'},
+  sega:  {exts:['.md','.gen','.smd'],core:'segaMD',    label:'Sega MD',     emoji:'⚡', bg:'bg-sega', bd:'bd-sega'},
+  atari: {exts:['.a26'],             core:'atari2600', label:'Atari 2600',  emoji:'🕹', bg:'bg-atari',bd:'bd-atari'},
+  mame:  {exts:['.zip'],             core:'mame',      label:'MAME',        emoji:'👾', bg:'bg-mame', bd:'bd-mame'},
+};
+const ROM_EXTS = Object.values(SYS).flatMap(s=>s.exts).filter(e=>e!=='.zip');
+
+// ══════════════════════════════════════
+// STATO
+// ══════════════════════════════════════
+let lib = [], sysFilter='all', played=0;
+try { lib=JSON.parse(localStorage.getItem('rv2_lib')||'[]'); } catch(e){}
+try { played=parseInt(localStorage.getItem('rv2_played')||'0'); } catch(e){}
+
+// ══════════════════════════════════════
+// RILEVAMENTO
+// ══════════════════════════════════════
+function getSys(filename) {
+  const ext = '.'+filename.split('.').pop().toLowerCase();
+  for (const [k,s] of Object.entries(SYS)) if(s.exts.includes(ext)&&ext!=='.zip') return k;
+  return null;
+}
+function getSysFromName(n) {
+  n=n.toLowerCase();
+  if(n.includes('(nes)')||n.endsWith('.nes')) return 'nes';
+  if(n.includes('snes')||n.includes('(sfc)')||n.includes('(smc)')) return 'snes';
+  if(n.includes('(gba)')||n.endsWith('.gba')) return 'gba';
+  if(n.includes('(gbc)')||n.includes('game boy color')) return 'gb';
+  if(n.includes('(gb)')||n.includes('gameboy')||n.includes('game boy')) return 'gb';
+  if(n.includes('psx')||n.includes('ps1')||n.includes('playstation')) return 'psx';
+  if(n.includes('n64')||n.includes('nintendo 64')) return 'n64';
+  if(n.includes('sega')||n.includes('megadrive')||n.includes('genesis')) return 'sega';
+  if(n.includes('atari')) return 'atari';
+  return null;
+}
+
+// ══════════════════════════════════════
+// AGGIUNTA FILE
+// ══════════════════════════════════════
+function addFiles(files) {
+  for(const f of files) {
+    const ext='.'+f.name.split('.').pop().toLowerCase();
+    if(ext==='.zip') { handleZip(f); continue; }
+    const sys=getSys(f.name)||getSysFromName(f.name);
+    if(!sys){toast('⚠️ Non riconosciuto: '+f.name,true);continue;}
+    storeFile(f,f.name,sys);
+  }
+  // reset input so same file can be re-added
+  document.getElementById('fileInput').value='';
+}
+
+function storeFile(file,name,sys) {
+  if(lib.find(g=>g.name===name)){toast('ℹ️ Già presente: '+name,true);return;}
+  const r=new FileReader();
+  r.onload=e=>{
+    lib.push({name,sys,data:e.target.result,added:Date.now()});
+    saveLib(); renderGames();
+    toast('✅ '+name.replace(/\.[^.]+$/,''));
+  };
+  r.onerror=()=>toast('❌ Errore lettura: '+name,true);
+  r.readAsDataURL(file);
+}
+
+function handleZip(file) {
+  if(window.JSZip){peekZip(file);return;}
+  const s=document.createElement('script');
+  s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  s.onload=()=>peekZip(file);
+  s.onerror=()=>toast('❌ Errore caricamento JSZip',true);
+  document.head.appendChild(s);
+}
+
+async function peekZip(file) {
+  try {
+    const zip=await JSZip.loadAsync(file);
+    let sys=getSysFromName(file.name);
+    for(const name of Object.keys(zip.files)){
+      if(zip.files[name].dir) continue;
+      const base=name.split('/').pop();
+      const ext='.'+base.split('.').pop().toLowerCase();
+      if(ROM_EXTS.includes(ext)){sys=getSys(base)||getSysFromName(base)||sys;if(sys)break;}
+    }
+    if(!sys) sys='mame';
+    storeFile(file,file.name,sys);
+  } catch(e){toast('❌ Errore ZIP: '+file.name,true);}
+}
+
+// ══════════════════════════════════════
+// DRAG & DROP
+// ══════════════════════════════════════
+const dz=document.getElementById('dropZone');
+['dragenter','dragover'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('over');}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('over');}));
+dz.addEventListener('drop',ev=>addFiles(ev.dataTransfer.files));
+document.body.addEventListener('dragover',e=>e.preventDefault());
+document.body.addEventListener('drop',e=>{e.preventDefault();addFiles(e.dataTransfer.files);});
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+function renderGames() {
+  const q=document.getElementById('q').value.toLowerCase();
+  const games=lib.filter(g=>(sysFilter==='all'||g.sys===sysFilter)&&g.name.toLowerCase().includes(q));
+
+  document.getElementById('s-total').textContent=lib.length;
+  document.getElementById('s-played').textContent=played;
+  document.getElementById('s-sys').textContent=[...new Set(lib.map(g=>g.sys))].length;
+  document.getElementById('c-all').textContent=lib.length;
+  for(const k of Object.keys(SYS)){const el=document.getElementById('c-'+k);if(el)el.textContent=lib.filter(g=>g.sys===k).length;}
+
+  const grid=document.getElementById('grid');
+  const empty=document.getElementById('empty');
+  if(!games.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+
+  grid.innerHTML=games.map(g=>{
+    const s=SYS[g.sys], idx=lib.indexOf(g), name=g.name.replace(/\.[^.]+$/,'');
+    return `<div class="card" onclick="launch(${idx})">
+      <button class="delbtn" onclick="event.stopPropagation();del(${idx})">✕</button>
+      <div class="thumb ${s.bg}"><span>${s.emoji}</span><div class="overlay">▶</div></div>
+      <div class="cinfo"><div class="ctitle" title="${name}">${name}</div>
+      <span class="cbadge ${s.bd}">${s.label}</span></div></div>`;
+  }).join('');
+}
+
+function setSys(sys,el) {
+  sysFilter=sys;
+  document.querySelectorAll('.sitem,.nbtn').forEach(i=>i.classList.remove('on'));
+  el.classList.add('on');
+  renderGames();
+}
+
+// ══════════════════════════════════════
+// LAUNCH
+// ══════════════════════════════════════
+function launch(idx) {
+  const g=lib[idx], s=SYS[g.sys];
+  played++; localStorage.setItem('rv2_played',played); renderGames();
+  document.getElementById('emuName').textContent=g.name.replace(/\.[^.]+$/,'');
+  document.getElementById('emuPanel').classList.add('open');
+
+  const wrap=document.getElementById('emu-wrap');
+  wrap.innerHTML='<div id="emu-target" style="width:100%;height:100%;"></div>';
+
+  // Pulisci eventuali globals precedenti
+  ['EJS_player','EJS_core','EJS_gameUrl','EJS_gameName','EJS_color',
+   'EJS_startOnLoaded','EJS_pathtodata','EJS_emulator'].forEach(k=>{ try{delete window[k];}catch(e){} });
+
+  window.EJS_player        = '#emu-target';
+  window.EJS_core          = s.core;
+  window.EJS_gameUrl       = g.data;
+  window.EJS_gameName      = g.name;
+  window.EJS_color         = '#00e5ff';
+  window.EJS_startOnLoaded = true;
+  window.EJS_pathtodata    = 'https://cdn.emulatorjs.org/latest/data/';
+
+  // Rimuovi e ricarica lo script loader
+  const old=document.getElementById('ejs-sc');
+  if(old) old.remove();
+  const sc=document.createElement('script');
+  sc.id='ejs-sc';
+  sc.src='https://cdn.emulatorjs.org/latest/data/loader.js?_='+Date.now();
+  document.body.appendChild(sc);
+}
+
+function closeEmu() {
+  document.getElementById('emuPanel').classList.remove('open');
+  try{if(window.EJS_emulator)window.EJS_emulator.pause();}catch(e){}
+  const sc=document.getElementById('ejs-sc');if(sc)sc.remove();
+  document.getElementById('emu-wrap').innerHTML='';
+  ['EJS_player','EJS_core','EJS_gameUrl','EJS_gameName','EJS_color',
+   'EJS_startOnLoaded','EJS_pathtodata','EJS_emulator'].forEach(k=>{ try{delete window[k];}catch(e){} });
+}
+
+function toggleFS() {
+  const p=document.getElementById('emuPanel');
+  if(!document.fullscreenElement) p.requestFullscreen();
+  else document.exitFullscreen();
+}
+
+// ══════════════════════════════════════
+// LIBRERIA
+// ══════════════════════════════════════
+function saveLib() {
+  try{localStorage.setItem('rv2_lib',JSON.stringify(lib));}
+  catch(e){toast('⚠️ Spazio insufficiente — ROM troppo grande',true);}
+}
+function del(idx) {
+  const name=lib[idx].name.replace(/\.[^.]+$/,'');
+  lib.splice(idx,1); saveLib(); renderGames();
+  toast('🗑️ Rimosso: '+name);
+}
+function clearLib() {
+  if(!confirm('Svuotare tutta la libreria?')) return;
+  lib=[]; localStorage.removeItem('rv2_lib'); renderGames();
+  toast('🗑️ Libreria svuotata');
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function toast(msg,err=false) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast'+(err?' err':'')+' show';
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════
+// GAMEPAD
+// ══════════════════════════════════════
+let gpOn=false,gpRaf=null;
+const BM=[{id:'b-a',l:'A'},{id:'b-b',l:'B'},{id:'b-x',l:'X'},{id:'b-y',l:'Y'},{id:'b-lb',l:'LB'},{id:'b-rb',l:'RB'},{id:'b-lt',l:'LT'},{id:'b-rt',l:'RT'},{id:'b-sel',l:'Select'},{id:'b-sta',l:'Start'},{id:null,l:'LS'},{id:null,l:'RS'},{id:'b-hom',l:'Home'},{id:null,l:'TP'},{id:'dp-u',l:'↑'},{id:'dp-d',l:'↓'},{id:'dp-l',l:'←'},{id:'dp-r',l:'→'}];
+const AX=['LS X','LS Y','RS X','RS Y'];
+
+function openGP(){document.getElementById('gpPanel').classList.add('open');gpOn=true;gpLoop();}
+function closeGP(){document.getElementById('gpPanel').classList.remove('open');gpOn=false;if(gpRaf)cancelAnimationFrame(gpRaf);}
+
+function gpLoop(){
+  if(!gpOn) return;
+  const gp=[...navigator.getGamepads()].filter(Boolean)[0]||null;
+  if(!gp){
+    document.getElementById('gp-name').textContent='Nessun controller — collega e premi un tasto';
+  } else {
+    document.getElementById('gp-name').textContent=gp.id.slice(0,60);
+    document.getElementById('gp-status').style.color='var(--cyan)';
+    document.getElementById('gp-status').textContent='✅ '+gp.buttons.length+' tasti · '+gp.axes.length+' assi';
+    const pressed=[];
+    gp.buttons.forEach((b,i)=>{
+      const on=b.pressed||b.value>0.1,m=BM[i];
+      if(m?.id){const el=document.getElementById(m.id);if(el){el.style.fill=on?'#00e5ff33':'';el.style.stroke=on?'#00e5ff':'';}};
+      if(on&&m) pressed.push(m.l+(b.value<1?' ('+Math.round(b.value*100)+'%)':''));
+    });
+    document.getElementById('gp-btns').innerHTML=pressed.length?pressed.map(p=>`<div style="color:var(--cyan);margin-bottom:2px;">▶ ${p}</div>`).join(''):'<span style="color:var(--dim)">Nessun tasto</span>';
+    document.getElementById('gp-axes').innerHTML=gp.axes.map((v,i)=>{
+      const pct=Math.round((v+1)/2*100),c=Math.abs(v)>0.1?'var(--cyan)':'var(--border2)';
+      return `<div><div style="display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);margin-bottom:2px;"><span>${AX[i]||'Asse '+i}</span><span style="color:${c}">${v.toFixed(2)}</span></div><div style="height:3px;background:var(--s3);border-radius:2px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${c};border-radius:2px;"></div></div></div>`;
+    }).join('');
+    const ls=document.getElementById('ls'),rs=document.getElementById('rs');
+    if(ls){ls.setAttribute('cx',195+(gp.axes[0]||0)*12);ls.setAttribute('cy',168+(gp.axes[1]||0)*12);}
+    if(rs){rs.setAttribute('cx',325+(gp.axes[2]||0)*12);rs.setAttribute('cy',168+(gp.axes[3]||0)*12);}
+  }
+  gpRaf=requestAnimationFrame(gpLoop);
+}
+window.addEventListener('gamepadconnected',e=>toast('🎮 '+e.gamepad.id.slice(0,40)));
+window.addEventListener('gamepaddisconnected',()=>toast('⚠️ Controller disconnesso',true));
+
+renderGames();
+</script>
+</body>
+</html>
